@@ -1,0 +1,15 @@
+node_modules/
+.env
+*.log
+data/*.csv
+data/*.json
+.DS_Store
+
+# Playwright Cloudflare profile
+.cs-profile/
+debug-cs.mjs
+inspect-raw.mjs
+site/data.json
+shot.mjs
+site-preview.png
+chrome-cdp/
