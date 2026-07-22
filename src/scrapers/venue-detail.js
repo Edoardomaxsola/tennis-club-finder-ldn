@@ -23,7 +23,10 @@ export function extractSlugs(html) {
  */
 export async function discoverSlugs(courts) {
   const out = [];
+  const total = courts.length;
+  const startedAt = Date.now();
   let i = 0;
+  let found = 0;
   for (const court of courts) {
     i++;
     let slugs = [];
@@ -35,7 +38,19 @@ export async function discoverSlugs(courts) {
       console.error(`  [${i}] ${court.name}: ${err.message}`);
     }
     if (slugs.length) {
-      console.log(`  [${i}/${courts.length}] ${court.name} -> ${slugs.join(', ')}`);
+      found++;
+      console.log(`  [${i}/${total}] ${court.name} -> ${slugs.join(', ')}`);
+    }
+    // Heartbeat every 25 venues: progress, elapsed, and ETA.
+    if (i % 25 === 0 || i === total) {
+      const elapsed = (Date.now() - startedAt) / 1000;
+      const rate = i / elapsed; // venues/sec
+      const eta = Math.round((total - i) / rate);
+      const pct = Math.round((i / total) * 100);
+      console.log(
+        `  ...progress ${i}/${total} (${pct}%) · ${found} ClubSpark so far · ` +
+          `elapsed ${Math.round(elapsed)}s · ETA ~${eta}s`
+      );
     }
     out.push({ ...court, slugs });
   }

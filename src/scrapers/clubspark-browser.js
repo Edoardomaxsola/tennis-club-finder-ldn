@@ -63,10 +63,23 @@ export async function getAvailability(context, slug, date, { timeoutMs = 30000 }
       (r) => apiRe.test(r.url()) && r.status() === 200,
       { timeout: timeoutMs }
     );
+    // Members-only venues redirect to the login page and never call the API.
+    // Detect that and fail fast instead of waiting out the full timeout.
+    const signinPromise = page
+      .waitForURL(/auth\.clubspark|account\/signin/i, { timeout: timeoutMs })
+      .then(() => 'signin')
+      .catch(() => new Promise(() => {})); // ignore its own timeout; let the API win
+
     await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
 
-    const response = await responsePromise;
-    const raw = await response.json();
+    const winner = await Promise.race([
+      responsePromise.then((r) => ({ type: 'api', r })),
+      signinPromise.then(() => ({ type: 'signin' })),
+    ]);
+    if (winner.type === 'signin') {
+      throw new Error('requires login (members-only venue)');
+    }
+    const raw = await winner.r.json();
     return flattenSessions(raw, slug, date);
   } finally {
     await page.close();
