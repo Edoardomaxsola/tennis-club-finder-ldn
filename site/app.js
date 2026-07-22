@@ -10,10 +10,10 @@ const overlayEl = document.getElementById('overlay');
 
 // ---- Minimal 4-colour basemap style --------------------------------------
 // Only water, greenery, roads and buildings are drawn, plus place-name labels.
-const CREAM = '#eeeadb'; // land / background
-const GREEN = '#a9c48c'; // greenery: parks, woods, grass
-const WATER = '#c8dcd6'; // water bodies
-const PAPER = '#fbf9f1'; // roads + buildings
+const CREAM = '#e8edeb'; // land / background (cool green-grey)
+const GREEN = '#a4c4a8'; // greenery: parks, woods, grass
+const WATER = '#bcd7dc'; // water bodies
+const PAPER = '#fbfdfc'; // roads + buildings
 const LABEL = '#2f5d3a'; // place-name ink (deep green)
 
 const STYLE = {
