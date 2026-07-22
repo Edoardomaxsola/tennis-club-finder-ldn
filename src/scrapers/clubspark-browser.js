@@ -24,7 +24,9 @@ const PROFILE_DIR = '.cs-profile';
  * @returns {Promise<{context: import('playwright').BrowserContext, close: () => Promise<void>}>}
  */
 export async function connectToChrome(cdpUrl = 'http://localhost:9222') {
-  const browser = await chromium.connectOverCDP(cdpUrl);
+  // Longer timeout: attaching enumerates every open tab in the real Chrome,
+  // so a busy profile with many tabs can blow past the 30s default.
+  const browser = await chromium.connectOverCDP(cdpUrl, { timeout: 120000 });
   // Reuse the real profile's default context (keeps cookies / trust).
   const context = browser.contexts()[0] ?? (await browser.newContext());
   // Detach without killing the user's Chrome.
